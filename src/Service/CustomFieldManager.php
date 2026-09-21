@@ -4,7 +4,7 @@ namespace App\Service;
 
 use App\Entity\Specialist;
 use RetailCrm\Api\Client;
-use RetailCrm\Api\Exception\Api\ApiErrorException;
+use RetailCrm\Api\Exception\Api\NotFoundException;
 use RetailCrm\Api\Interfaces\ApiExceptionInterface;
 use RetailCrm\Api\Interfaces\ClientExceptionInterface;
 use RetailCrm\Api\Model\Entity\CustomFields\CustomDictionary;
@@ -65,11 +65,7 @@ final readonly class CustomFieldManager
                 self::CUSTOM_FIELD_SPECIALIST_CODE,
                 new CustomDictionaryCreateRequest($dictionary)
             );
-        } catch (ApiExceptionInterface $e) {
-            if (!$this->isNotFoundError($e)) {
-                throw $e;
-            }
-
+        } catch (NotFoundException) {
             $client->customFields->dictionariesCreate(new CustomDictionaryCreateRequest($dictionary));
         }
 
@@ -79,11 +75,7 @@ final readonly class CustomFieldManager
             $this->updateField($client, $specialistField, [
                 'name' => $this->translator->trans('specialist'),
             ]);
-        } catch (ApiExceptionInterface $e) {
-            if (!$this->isNotFoundError($e)) {
-                throw $e;
-            }
-
+        } catch (NotFoundException) {
             $field = new CustomField();
             $field->code = self::CUSTOM_FIELD_SPECIALIST_CODE;
             $field->name = $this->translator->trans('specialist');
@@ -108,11 +100,7 @@ final readonly class CustomFieldManager
             $this->updateField($client, $datetimeField, [
                 'name' => $this->translator->trans('record_time'),
             ]);
-        } catch (ApiExceptionInterface $e) {
-            if (!$this->isNotFoundError($e)) {
-                throw $e;
-            }
-
+        } catch (NotFoundException) {
             $field = new CustomField();
             $field->code = self::CUSTOM_FIELD_DATETIME_CODE;
             $field->name = $this->translator->trans('record_time');
@@ -154,10 +142,5 @@ final readonly class CustomFieldManager
                 new CustomFieldsCreateRequest($field)
             );
         }
-    }
-
-    private function isNotFoundError(ApiExceptionInterface $e): bool
-    {
-        return $e instanceof ApiErrorException && 404 === $e->getStatusCode();
     }
 }
