@@ -3,7 +3,7 @@ services:
         build:
             context: ./docker/dev/php
             args:
-                PHP_VERSION: ${PHP_VERSION:-8.3}
+                PHP_VERSION: ${PHP_VERSION:-8.3@sha256:3cc313244eb1516c95fa4ab1841ab67bd6c62cd2e274ca052f54504d69ec3851}
         volumes:
             - ./:/var/www/booking
         environment:
